@@ -13,6 +13,8 @@ DEBUG = os.environ.get("DEBUG", "False") == "True"
 SECRET_KEY = os.environ.get("SECRET_KEY") or (secrets.token_urlsafe(50) if DEMO_MODE else None)
 PAYMENT_SECRET = os.environ.get("PAYMENT_SECRET") or (secrets.token_urlsafe(32) if DEMO_MODE else None)
 
+ALLOW_DEMO_SEED = os.environ.get("ALLOW_DEMO_SEED", "0") == "1"
+
 ALLOWED_HOSTS = os.environ.get(
     "ALLOWED_HOSTS",
     "localhost,127.0.0.1,testserver"
