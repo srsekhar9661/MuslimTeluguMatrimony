@@ -62,3 +62,12 @@ Try the core rule: log in as Ayesha, approve under **Contact requests**, then lo
 - Before deploying: set `DEMO_MODE=0`, `SECRET_KEY`, `PAYMENT_SECRET`, `ALLOWED_HOSTS`; use PostgreSQL,
   object storage for photos, a shared cache for login rate limits, and add rate limits to OTP resend and registration.
   Serve static files through your web server. `DEMO_MODE=0` requires HTTPS.
+
+
+## Application screenshots
+
+### Homepage
+![Homepage](screenshots/homepage.png)
+
+### Profile Homepage
+![Profile Homepage](screenshots/profileDashboard.png)
