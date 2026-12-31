@@ -27,7 +27,7 @@ class Command(BaseCommand):
     help = "Load fictional demo members, plans and content (demo mode only)."
 
     def handle(self, *args, **options):
-        if not settings.DEMO_MODE:
+        if not settings.ALLOW_DEMO_MODE:
             raise CommandError("Refusing to seed demo accounts when DEMO_MODE is off.")
         if User.objects.exists():
             self.stdout.write("Data already present; nothing to do.")

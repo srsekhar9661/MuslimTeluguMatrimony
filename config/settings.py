@@ -8,6 +8,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # DEMO_MODE shows OTPs on screen and enables the mock payment gateway.
 # Set DEMO_MODE=0 and real environment variables before any deployment.
 DEMO_MODE = os.environ.get("DEMO_MODE", "1") == "1"
+ALLOW_DEMO_MODE = os.environ.get("ALLOW_DEMO_MODE", "0") == "1"
 DEBUG = os.environ.get("DEBUG", "False") == "True"
 SECRET_KEY = os.environ.get("SECRET_KEY") or (secrets.token_urlsafe(50) if DEMO_MODE else None)
 PAYMENT_SECRET = os.environ.get("PAYMENT_SECRET") or (secrets.token_urlsafe(32) if DEMO_MODE else None)
