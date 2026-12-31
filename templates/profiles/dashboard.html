@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block bodyattrs %}data-sheet-on-end="1"{% endblock %}
+{% block content %}
+<section class="welcome">
+  <div>
+    <h1>Assalamu alaikum, {{ me.display_name|default:user.full_name }}</h1>
+    <p>{{ me.code }}: {{ me.get_status_display }}. Profile {{ me.completion }}% complete.</p>
+    <meter min="0" max="100" value="{{ me.completion }}">{{ me.completion }}%</meter>
+    {% if not me.is_published %}<p><a class="btn gold" href="{% url 'wizard' %}">Complete your profile</a></p>{% endif %}
+  </div>
+  <div class="counters">
+    <a href="{% url 'shortlist' %}"><b data-count="{{ shortlist_count }}">{{ shortlist_count }}</b>Shortlisted</a>
+    <a href="{% url 'interests' %}"><b data-count="{{ interest_count }}">{{ interest_count }}</b>Interests to answer</a>
+    <a href="{% url 'requests' %}"><b data-count="{{ request_count }}">{{ request_count }}</b>Contact requests</a>
+  </div>
+</section>
+{% if banner %}<p class="banner">{{ banner.text }}</p>{% endif %}
+{% if not subscription %}<p class="banner gold">Want to ask for contact details? <a href="{% url 'plans' %}">See premium plans</a></p>
+{% else %}<p class="banner">{{ subscription.plan.name }} plan active until {{ subscription.ends_at|date:"d M Y" }}.</p>{% endif %}
+
+<section><h2 class="reveal">Recommended for you</h2>
+  <div class="grid">{% include "partials/cards.html" with profiles=recommended %}{% if not recommended %}<p>No matches yet. <a href="{% url 'wizard_step' 'partner' %}">Widen your preferences</a>.</p>{% endif %}</div>
+</section>
+<section><h2 class="reveal">Newest matches</h2>
+  <div class="grid">{% include "partials/cards.html" with profiles=new_matches %}</div>
+</section>
+<section class="narrow"><h2 class="reveal">Recent activity</h2>
+  {% for n in activity %}<p class="row reveal"><a href="{{ n.url|default:'#' }}">{{ n.message }}</a><small>{{ n.created|timesince }} ago</small></p>
+  {% empty %}<p>Nothing yet. Shortlist a profile or express interest to get started.</p>{% endfor %}
+</section>
+<div class="end-sentinel"></div>
+{% endblock %}

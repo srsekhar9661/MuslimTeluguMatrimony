@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="narrow">
+<h1>Interests</h1>
+<h2>Received</h2>
+{% for i in received %}
+<div class="row panel reveal"><a href="{% url 'detail' i.sender.profile.code %}">{{ i.sender.profile.display_name }}, {{ i.sender.profile.age }}, {{ i.sender.profile.city }}</a>
+  {% if i.status == "pending" %}<form method="post">{% csrf_token %}<input type="hidden" name="id" value="{{ i.pk }}"><button class="btn" name="decision" value="accept">Accept</button> <button class="btn ghost" name="decision" value="decline">Decline</button></form>
+  {% else %}<span class="status {{ i.status }}">{{ i.get_status_display }}</span>{% endif %}
+</div>
+{% empty %}<p>No one has sent an interest yet.</p>{% endfor %}
+<h2>Sent</h2>
+{% for i in sent %}<div class="row panel reveal"><a href="{% url 'detail' i.receiver.profile.code %}">{{ i.receiver.profile.display_name }}, {{ i.receiver.profile.city }}</a><span class="status {{ i.status }}">{{ i.get_status_display }}</span></div>
+{% empty %}<p>You have not sent any interests. <a href="{% url 'browse' %}">Search profiles</a>.</p>{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="narrow"><h1>Alerts</h1>
+{% for n in items %}<p class="row panel reveal"><a href="{{ n.url|default:'#' }}">{% if not n.read %}<b>{{ n.message }}</b>{% else %}{{ n.message }}{% endif %}</a><small>{{ n.created|timesince }} ago</small></p>
+{% empty %}<p>No alerts yet.</p>{% endfor %}
+</div>
+{% endblock %}

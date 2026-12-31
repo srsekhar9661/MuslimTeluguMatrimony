@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Your shortlist</h1>
+<div class="grid">{% include "partials/cards.html" %}</div>
+{% if not profiles %}<p>No saved profiles yet. <a href="{% url 'browse' %}">Start searching</a>.</p>{% endif %}
+{% endblock %}

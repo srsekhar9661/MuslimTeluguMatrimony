@@ -1,0 +1,6 @@
+{% for p in profiles %}
+<a class="mini" style="--i:{{ forloop.counter0 }}" href="{% if member %}{% url 'detail' p.code %}{% else %}{% url 'register' %}{% endif %}">
+  <span class="arch small {{ p.user.kind }}"><span class="initial">{% if member %}{{ p.display_name|first }}{% else %}✦{% endif %}</span></span>
+  <span><strong>{% if member %}{{ p.display_name }}, {{ p.age }}{% else %}{{ p.user.get_kind_display }}, {{ p.age }}{% endif %}</strong><br>{{ p.profession }}, {{ p.city }}</span>
+</a>
+{% endfor %}

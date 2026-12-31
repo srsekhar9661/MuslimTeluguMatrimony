@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="auth panel">
+  <h1>Demo checkout</h1>
+  <p>{{ order.plan.name }} plan, ₹{{ order.amount }}. No real money moves.</p>
+  <p class="meta">{{ order.order_id }}</p>
+  <form method="post">{% csrf_token %}<button class="btn gold" name="result" value="success">Pay ₹{{ order.amount }}</button> <button class="btn ghost" name="result" value="fail">Simulate failure</button></form>
+</div>
+{% endblock %}

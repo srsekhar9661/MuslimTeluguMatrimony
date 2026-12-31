@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="narrow">
+  <h1>{{ title }}</h1>
+  <p>{{ me.code }} is {{ me.completion }}% complete.</p>
+  <meter min="0" max="100" value="{{ me.completion }}"></meter>
+  <ol class="steps">{% for key, name in steps %}<li {% if key == step %}aria-current="step"{% endif %}><a href="{% url 'wizard_step' key %}">{{ name }}</a></li>{% endfor %}</ol>
+  {% if missing %}<p class="banner gold">Still needed to publish: {{ missing|join:", " }}.</p>{% endif %}
+  <form class="panel" method="post" enctype="multipart/form-data">{% csrf_token %}
+    {% include "partials/form.html" %}
+    <button class="btn">{% if step == "photos" %}Upload photo{% else %}Save and continue{% endif %}</button>
+  </form>
+  {% if step == "photos" %}
+    <div class="grid">{% for photo in me.photos.all %}<form method="post" class="card">{% csrf_token %}<div class="arch"><img src="{% url 'photo' photo.pk %}" alt="Your photo"></div><button class="btn ghost" name="delete" value="{{ photo.pk }}">Delete</button></form>{% endfor %}</div>
+    <p>Choose who sees your photos in <a href="{% url 'settings_tab' 'privacy' %}">privacy settings</a>.</p>
+    <a class="btn gold" href="{% url 'my_profile' %}">Preview my profile</a>
+  {% endif %}
+</div>
+{% endblock %}

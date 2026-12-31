@@ -1,0 +1,8 @@
+{% extends "console/base.html" %}
+{% block heading %}Contact requests{% endblock %}
+{% block panel %}
+<p>Read-only history for support and audit. Only the profile owner can approve.</p>
+<div class="scroll"><table><tr><th>Requested</th><th>By</th><th>To</th><th>Status</th><th>Decided</th></tr>
+{% for r in rows %}<tr><td>{{ r.created|date:"d M Y, H:i" }}</td><td>{{ r.requester.full_name }}</td><td>{{ r.owner.full_name }}</td><td>{{ r.get_status_display }}</td><td>{{ r.decided_at|date:"d M Y, H:i"|default:"–" }}</td></tr>{% empty %}<tr><td colspan="5">No requests yet.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block bodyattrs %}data-sheet-on-end="1"{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <p class="bismillah" lang="ar" dir="rtl">بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p>
+    <h1>A nikah search where your number stays yours</h1>
+    <p class="lead">For Telugu Muslim brides, grooms and their families. Create a profile, find a compatible partner, and share contact details only when you say yes.</p>
+    <p lang="te" class="telugu">తెలుగు ముస్లిం నిఖా సంబంధాలు</p>
+    <p class="actions"><a class="btn gold big" href="{% url 'register' %}">Register free</a> <a class="btn ghost big" href="{% url 'login' %}">Log in</a></p>
+    <p class="meta"><b data-count="{{ total }}">{{ total }}</b> published profiles</p>
+  </div>
+  <div class="mihrab">
+    <ol class="consent">
+      <li><strong>Choose a plan</strong><span>Premium lets you ask.</span></li>
+      <li><strong>Send a request</strong><span>The other member is notified.</span></li>
+      <li><strong>They decide</strong><span>They approve or reject, and pick what to share.</span></li>
+    </ol>
+  </div>
+</section>
+
+<section>
+  <h2 class="reveal">Recently joined</h2>
+  <p class="meta reveal">Names and photos are visible to members only.</p>
+  <div class="grid">
+    {% for p in latest %}
+    <article class="card reveal" style="--i:{{ forloop.counter0 }}">
+      <a href="{% url 'register' %}"><div class="arch {{ p.user.kind }}"><span class="initial">✦</span></div>
+      <h3>{{ p.user.get_kind_display }}, {{ p.age }}</h3></a>
+      <p>{{ p.profession }}<br>{{ p.education }}, {{ p.city }}</p>
+    </article>
+    {% empty %}<p>No profiles yet. Run <code>python manage.py seed_demo</code>.</p>{% endfor %}
+  </div>
+</section>
+
+<section class="values">
+  <div class="reveal"><h3>Deen first</h3><p>Search by salah, community, Quran reading and mother tongue, alongside education and work.</p></div>
+  <div class="reveal" style="--i:1"><h3>Wali friendly</h3><p>Add a guardian’s number and choose to share it instead of your own.</p></div>
+  <div class="reveal" style="--i:2"><h3>Modest by default</h3><p>Photos open only after you accept someone’s interest, unless you decide otherwise.</p></div>
+</section>
+
+{% if stories %}<section><h2 class="reveal">Success stories</h2><div class="values">
+  {% for s in stories %}<blockquote class="reveal"><h3>{{ s.title }}</h3><p>{{ s.body }}</p></blockquote>{% endfor %}
+</div></section>{% endif %}
+
+<section class="narrow">
+  <h2 class="reveal">Questions families ask</h2>
+  {% for f in faqs %}<details class="reveal"><summary>{{ f.question }}</summary><p>{{ f.answer }}</p></details>{% endfor %}
+</section>
+<div class="end-sentinel"></div>
+{% endblock %}

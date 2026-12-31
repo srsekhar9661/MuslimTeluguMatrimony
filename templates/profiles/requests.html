@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="narrow">
+<h1>Contact requests</h1>
+<h2>Asking for your details</h2>
+{% for r in received %}
+<div class="panel reveal">
+  <p class="row"><a href="{% url 'detail' r.requester.profile.code %}">Review {{ r.requester.profile.display_name }}, {{ r.requester.profile.age }}, {{ r.requester.profile.city }}</a><span class="status {{ r.status }}">{{ r.get_status_display }}</span></p>
+  <form method="post">{% csrf_token %}<input type="hidden" name="id" value="{{ r.pk }}">
+    {% if r.status == "pending" %}
+      <fieldset><legend>If you approve, share</legend>
+        <label><input type="checkbox" name="fields" value="phone"> My mobile</label>
+        <label><input type="checkbox" name="fields" value="email"> My email</label>
+        {% if user.profile.wali_phone %}<label><input type="checkbox" name="fields" value="wali"> My wali’s number</label>{% endif %}
+      </fieldset>
+      <button class="btn" name="decision" value="approve">Approve</button> <button class="btn ghost" name="decision" value="reject">Reject</button>
+    {% elif r.status == "approved" %}<button class="btn ghost" name="decision" value="revoke">Withdraw access</button>{% endif %}
+  </form>
+</div>
+{% empty %}<p>No requests yet. Your details stay private.</p>{% endfor %}
+<h2>Your requests</h2>
+{% for r in sent %}
+<div class="panel row reveal"><a href="{% url 'detail' r.owner.profile.code %}">{{ r.owner.profile.display_name }}, {{ r.owner.profile.city }}</a>
+  <span class="status {{ r.status }}">{{ r.get_status_display }}</span>
+  {% if r.status == "pending" %}<form method="post">{% csrf_token %}<input type="hidden" name="id" value="{{ r.pk }}"><button class="btn ghost" name="decision" value="cancel">Cancel request</button></form>{% endif %}
+</div>
+{% empty %}<p>You have not asked for anyone’s details.</p>{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% load static %}<!doctype html>
+<html lang="en" data-theme="{% if user.is_authenticated %}{{ user.theme }}{% else %}system{% endif %}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Telugu Muslim Matrimony{% endblock %}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Guntur:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <script>
+    document.documentElement.classList.add("js");
+    try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
+</head>
+<body data-latest="{% url 'latest' %}" data-now="{% now 'c' %}" {% block bodyattrs %}{% endblock %}>
+<div class="progress" aria-hidden="true"></div>
+<header class="top">
+  <a class="brand" href="{% url 'home' %}">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2l5.3 5.3H33v7.7L38 20l-5 5v7.7h-7.7L20 38l-5.3-5.3H7V25L2 20l5-5V7.3h7.7z"/><path class="moon" d="M25 13a9 9 0 1 0 0 14 7 7 0 1 1 0-14z"/></svg>
+    <span>Telugu Muslim Matrimony</span>
+  </a>
+  <button class="menu btn ghost" aria-expanded="false">Menu</button>
+  <nav>
+    {% if user.is_authenticated %}
+      <a href="{% url 'dashboard' %}">Home</a>
+      <a href="{% url 'browse' %}">Search</a>
+      <a href="{% url 'shortlist' %}">Shortlist</a>
+      <a href="{% url 'interests' %}">Interests</a>
+      <a href="{% url 'requests' %}">Contact requests</a>
+      <a href="{% url 'plans' %}">Premium</a>
+      <a href="{% url 'notifications' %}">Alerts{% if unread_count %} <b class="badge">{{ unread_count }}</b>{% endif %}</a>
+      <a href="{% url 'my_profile' %}">My profile</a>
+      <a href="{% url 'settings' %}">Settings</a>
+      {% if user.is_staff %}<a href="{% url 'console' %}">Admin</a>{% endif %}
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="link">Log out</button></form>
+    {% else %}
+      <a href="{% url 'plans' %}">Premium</a>
+      <a href="{% url 'login' %}">Log in</a>
+      <a class="btn gold" href="{% url 'register' %}">Register free</a>
+    {% endif %}
+    <button class="link theme" type="button">Light / dark</button>
+  </nav>
+</header>
+
+<main>{% block content %}{% endblock %}</main>
+
+<footer>
+  <p class="ayah">“And He placed between you affection and mercy.” <span>Qur’an 30:21</span></p>
+  <p>Contact details are shared only with the profile owner’s approval.</p>
+  {% if DEMO_MODE %}<p class="demo">Demo application. All members, payments and stories shown here are fictional.</p>{% endif %}
+</footer>
+
+<div class="toasts" role="status" aria-live="polite">
+  {% for m in messages %}<div class="toast {{ m.tags }}">{{ m }}<button aria-label="Dismiss">×</button></div>{% endfor %}
+</div>
+<aside class="sheet" id="latest-sheet" aria-label="Recently joined" inert>
+  <div class="sheet-head"><h2>Just joined</h2><button class="btn ghost close">Close</button></div>
+  <div class="sheet-body"></div>
+</aside>
+{% csrf_token %}
+<script src="{% static 'js/app.js' %}" defer></script>
+</body>
+</html>

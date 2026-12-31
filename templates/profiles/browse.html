@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{% if user.kind == "bride" %}Find a groom{% elif user.kind == "groom" %}Find a bride{% else %}Search profiles{% endif %}</h1>
+<div class="with-side">
+  <form class="filters panel" method="get">
+    {% include "partials/form.html" %}
+    <button class="btn">Search</button> <a href="{% url 'browse' %}">Clear</a>
+  </form>
+  <div>
+    <p class="meta">{{ count }} profile{{ count|pluralize }}, newest first</p>
+    <div class="grid" id="feed" data-next="{{ next_page|default:'' }}" data-query="{{ query }}">{% include "partials/cards.html" %}</div>
+    {% if not count %}<p>No profiles match. Remove a filter or widen the age range.</p>{% endif %}
+    <div class="feed-end" aria-live="polite">
+      {% if next_page %}<noscript><a class="btn" href="?{{ query }}&page={{ next_page }}">Next page</a></noscript>{% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

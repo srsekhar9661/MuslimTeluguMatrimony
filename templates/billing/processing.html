@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="auth panel">
+  <h1>Confirming your payment</h1>
+  <form id="verify" method="post" action="{% url 'payment_verify' %}">{% csrf_token %}
+    <input type="hidden" name="order_id" value="{{ order.order_id }}"><input type="hidden" name="payment_id" value="{{ payment_id }}"><input type="hidden" name="signature" value="{{ signature }}">
+    <button class="btn">Continue</button>
+  </form>
+</div>
+<script>document.getElementById("verify").submit()</script>
+{% endblock %}

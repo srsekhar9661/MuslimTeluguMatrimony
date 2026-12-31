@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="detail">
+  <div>
+    <div class="arch large {{ p.user.kind }}">
+      {% if show_photo %}<img src="{% url 'photo' p.photos.all.0.pk %}" alt="Photo of {{ p.display_name }}">
+      {% else %}<span class="initial">{{ p.display_name|first }}</span>{% endif %}
+    </div>
+    {% if not show_photo and p.photos.exists %}<p class="meta">Photo is shared after interest is accepted.</p>{% endif %}
+  </div>
+  <div>
+    <h1>{{ p.display_name }}{% if p.age %}, {{ p.age }}{% endif %}</h1>
+    <p class="meta">{{ p.code }} {% if p.verified %}<span class="verified">Verified</span>{% endif %}</p>
+
+    {% if preview %}
+      <p>This is how your profile looks. Status: <b>{{ p.get_status_display }}</b>, {{ p.completion }}% complete.</p>
+      <a class="btn" href="{% url 'wizard' %}">Edit profile</a>
+    {% else %}
+      <div class="actions">
+        <form method="post" action="{% url 'act' p.code %}">{% csrf_token %}
+          <button class="btn ghost shortlist" name="action" value="shortlist" aria-pressed="{{ shortlisted|yesno:'true,false' }}">{{ shortlisted|yesno:"Shortlisted,Add to shortlist" }}</button>
+        </form>
+        {% if not interest %}<form method="post" action="{% url 'act' p.code %}">{% csrf_token %}<button class="btn rose" name="action" value="interest">Express interest</button></form>
+        {% else %}<span class="status {{ interest.status }}">Interest {{ interest.status }}</span>{% endif %}
+      </div>
+
+      <section class="panel contact">
+        <h2>Contact details</h2>
+        {% if contact %}
+          <dl>{% for k, v in contact.items %}<dt>{{ k }}</dt><dd>{{ v }}</dd>{% endfor %}</dl>
+        {% elif creq %}
+          <p><span class="status {{ creq.status }}">{{ creq.get_status_display }}</span></p>
+          <p>{% if contact_note %}{{ contact_note }}{% elif creq.status == "pending" %}Waiting for {{ p.display_name }} to decide.{% else %}Contact details remain private.{% endif %}</p>
+        {% elif contact_note %}
+          <p>{{ contact_note }}</p><a class="btn gold" href="{% url 'plans' %}">See premium plans</a>
+        {% else %}
+          <p>{{ p.display_name }} decides whether to share. You will be notified either way.</p>
+          <form method="post" action="{% url 'act' p.code %}">{% csrf_token %}<button class="btn gold" name="action" value="contact">Request contact details</button></form>
+        {% endif %}
+      </section>
+    {% endif %}
+
+    {% if p.about %}<h2 class="reveal">About</h2><p class="reveal">{{ p.about }}</p>{% endif %}
+    <h2 class="reveal">Faith and practice</h2>
+    <dl class="reveal"><dt>Community</dt><dd>{{ p.sect|default:"–" }}</dd><dt>Salah</dt><dd>{{ p.namaz|default:"–" }}</dd><dt>Quran</dt><dd>{{ p.quran|default:"–" }}</dd><dt>Hijab / beard</dt><dd>{{ p.modesty|default:"–" }}</dd><dt>Mother tongue</dt><dd>{{ p.mother_tongue|default:"–" }}</dd><dt>Mahr</dt><dd>{{ p.mahr_view|default:"–" }}</dd></dl>
+    <h2 class="reveal">Education and work</h2>
+    <dl class="reveal"><dt>Education</dt><dd>{{ p.education|default:"–" }}</dd><dt>Profession</dt><dd>{{ p.profession|default:"–" }}</dd><dt>Income</dt><dd>{% if p.income_lpa %}₹{{ p.income_lpa }} lakh a year{% else %}–{% endif %}</dd></dl>
+    <h2 class="reveal">Personal and family</h2>
+    <dl class="reveal"><dt>City</dt><dd>{{ p.city|default:"–" }}, {{ p.state }}</dd><dt>Height</dt><dd>{{ p.height_cm|default:"–" }} cm</dd><dt>Marital status</dt><dd>{{ p.marital_status|default:"–" }}</dd><dt>Family</dt><dd>{{ p.family_type|default:"–" }}</dd><dt>Father</dt><dd>{{ p.father_occupation|default:"–" }}</dd><dt>Mother</dt><dd>{{ p.mother_occupation|default:"–" }}</dd><dt>Siblings</dt><dd>{{ p.siblings|default:"–" }}</dd></dl>
+    {% if preference %}<h2 class="reveal">Looking for</h2><p class="reveal">Age {{ preference.age_min }} to {{ preference.age_max }}{% if preference.city %}, around {{ preference.city }}{% endif %}{% if preference.sect %}, {{ preference.sect }}{% endif %}. {{ preference.expectations }}</p>{% endif %}
+
+    {% if not preview %}
+    <details><summary>Report or block this profile</summary>
+      <form method="post" action="{% url 'act' p.code %}">{% csrf_token %}
+        <label for="reason">What is wrong?</label><input id="reason" name="reason" maxlength="300">
+        <button class="btn ghost" name="action" value="report">Send report</button>
+        <button class="btn ghost" name="action" value="block">Block member</button>
+      </form>
+    </details>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

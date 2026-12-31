@@ -1,0 +1,9 @@
+{% extends "console/base.html" %}
+{% block heading %}Dashboard{% endblock %}
+{% block panel %}
+<div class="stats">{% for label, value in stats %}<div class="panel reveal" style="--i:{{ forloop.counter0 }}"><b data-count="{{ value }}">{{ value }}</b>{{ label }}</div>{% endfor %}</div>
+<h2>Contact requests by status</h2>
+<p>{% for r in by_status %}<span class="status {{ r.status }}">{{ r.status|capfirst }}: {{ r.n }}</span> {% empty %}None yet.{% endfor %}</p>
+<h2>Audit log</h2>
+<div class="scroll"><table><tr><th>When</th><th>Who</th><th>Action</th><th>Detail</th></tr>{% for l in logs %}<tr><td>{{ l.created|date:"d M, H:i" }}</td><td>{{ l.actor.full_name|default:"System" }}</td><td>{{ l.action }}</td><td>{{ l.detail }}</td></tr>{% endfor %}</table></div>
+{% endblock %}

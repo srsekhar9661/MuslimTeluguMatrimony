@@ -1,0 +1,15 @@
+{% for p in profiles %}
+<article class="card reveal" style="--i:{{ forloop.counter0 }}">
+  <a href="{% url 'detail' p.code %}">
+    <div class="arch {{ p.user.kind }}">
+      {% with photo=p.photos.all.0 %}
+        {% if photo and p.photo_visibility == "members" %}<img src="{% url 'photo' photo.pk %}" alt="" loading="lazy">
+        {% else %}<span class="initial">{{ p.display_name|first }}</span>{% endif %}
+      {% endwith %}
+    </div>
+    <h3>{{ p.display_name }}, {{ p.age }}</h3>
+  </a>
+  <p>{{ p.profession }}<br>{{ p.education }}, {{ p.city }}</p>
+  <p class="meta">{{ p.code }} {% if p.verified %}<span class="verified">Verified</span>{% endif %}</p>
+</article>
+{% endfor %}

@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Admin: {% block heading %}{% endblock %}</h1>
+<nav class="tabs"><a href="{% url 'console' %}">Dashboard</a><a href="{% url 'console_users' %}">Users</a><a href="{% url 'console_moderation' %}">Profiles and reports</a><a href="{% url 'console_billing' %}">Plans and payments</a><a href="{% url 'console_requests' %}">Contact requests</a><a href="/django-admin/">Content (Django admin)</a></nav>
+{% block panel %}{% endblock %}
+{% endblock %}

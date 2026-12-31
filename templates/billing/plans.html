@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Premium plans</h1>
+<p>A plan lets you ask for contact details. The profile owner still decides.</p>
+<p class="meta">Free members get {{ free.views }} profile views a day, {{ free.interests }} interests and {{ free.shortlists }} shortlist places.</p>
+<div class="plans">
+{% for plan in plans %}
+  <article class="plan reveal" style="--i:{{ forloop.counter0 }}">
+    <h2>{{ plan.name }}</h2>
+    <p class="price">₹{{ plan.price }} <small>for {{ plan.duration_days }} days</small></p>
+    <ul><li>{{ plan.contact_request_limit }} contact requests</li><li>{{ plan.views_per_day }} profile views a day</li><li>{{ plan.interest_limit }} interests</li>{% for f in plan.feature_list %}<li>{{ f }}</li>{% endfor %}</ul>
+    {% if user.is_authenticated %}<form method="post" action="{% url 'checkout' plan.pk %}">{% csrf_token %}<button class="btn gold">Choose {{ plan.name }}</button></form>
+    {% else %}<a class="btn gold" href="{% url 'register' %}">Register to choose</a>{% endif %}
+  </article>
+{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Settings</h1>
+<div class="with-side">
+  <nav class="side panel">{% for t in tabs %}<a href="{% url 'settings_tab' t %}" {% if t == tab %}aria-current="page"{% endif %}>{{ t|capfirst }}</a>{% endfor %}</nav>
+  <div class="panel">
+    <h2>{{ tab|capfirst }}</h2>
+    {% if tab == "billing" %}
+      {% if subscription %}<p>{{ subscription.plan.name }}, active until {{ subscription.ends_at|date:"d M Y" }}.</p>
+        {% if subscription.auto_renew_off %}<p>Renewal cancelled.</p>{% else %}<form method="post" action="{% url 'cancel_renewal' %}">{% csrf_token %}<button class="btn ghost">Cancel renewal</button></form>{% endif %}
+      {% else %}<p>You are on the free plan.</p>{% endif %}
+      <p><a class="btn gold" href="{% url 'plans' %}">{{ subscription|yesno:"Renew or change plan,See plans" }}</a></p>
+      <div class="scroll"><table><tr><th>Date</th><th>Plan</th><th>Amount</th><th>Status</th></tr>
+      {% for p in payments %}<tr><td>{{ p.created|date:"d M Y" }}</td><td>{{ p.plan }}</td><td>₹{{ p.amount }}</td><td>{{ p.get_status_display }}</td></tr>{% empty %}<tr><td colspan="4">No payments yet.</td></tr>{% endfor %}</table></div>
+    {% elif tab == "account" %}
+      <form method="post" action="{% url 'account_action' %}">{% csrf_token %}
+        {% if user.status == "active" %}<p>Hide your profile from search without losing anything.</p><button class="btn ghost" name="action" value="deactivate">Hide my profile</button>
+        {% else %}<p>Your profile is hidden.</p><button class="btn" name="action" value="reactivate">Show my profile again</button>{% endif %}
+      </form>
+      <details><summary>Delete my account permanently</summary>
+        <form method="post" action="{% url 'account_action' %}">{% csrf_token %}<label for="pw">Your password</label><input id="pw" type="password" name="password" required><button class="btn rose" name="action" value="delete">Delete account</button></form>
+      </details>
+    {% else %}
+      <form method="post">{% csrf_token %}{% include "partials/form.html" %}<button class="btn">{% if tab == "security" %}Change password{% else %}Save{% endif %}</button></form>
+    {% endif %}
+    {% if tab == "security" %}
+      <h3>Two-factor login</h3>
+      <form method="post" action="{% url 'account_action' %}">{% csrf_token %}<button class="btn ghost" name="action" value="two_factor">Turn {{ user.two_factor|yesno:"off,on" }}</button></form>
+      <h3>Active sessions</h3>
+      {% for s in sessions %}<p class="row"><span>{{ s.user_agent|truncatechars:60 }}{% if s.session_key == current_key %} (this device){% endif %}</span><small>{{ s.last_seen|timesince }} ago</small></p>{% endfor %}
+      <form method="post" action="{% url 'account_action' %}">{% csrf_token %}<button class="btn ghost" name="action" value="logout_others">Log out other devices</button></form>
+    {% endif %}
+    {% if tab == "privacy" and blocked %}<h3>Blocked members</h3>{% for b in blocked %}<p>{{ b.target.profile.display_name }} ({{ b.target.profile.code }})</p>{% endfor %}{% endif %}
+  </div>
+</div>
+{% endblock %}
